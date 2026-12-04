@@ -1,6 +1,6 @@
 function [override_mode, manual_stage] = APFC_Harmonics(pf, p_val, q_val, thd_v, thd_i, stages, send_thingspeak)
 % Two-way Blynk override + ThingSpeak telemetry for "APFC Harmonics"
-% Blynk Template ID: TMPL2kLjY5ccM | ThingSpeak Channel ID: 3604813
+% Configure credentials via environment variables or local placeholders before running
 
     if nargin < 1, pf = 0.85; end
     if nargin < 2, p_val = 15000; end
@@ -30,69 +30,92 @@ function [override_mode, manual_stage] = APFC_Harmonics(pf, p_val, q_val, thd_v,
         pf = last_good_pf;
     end
 
-    blynk_token   = 'vTRgB-Z-IGVFr6y5Lkh7L1Ww3bS39usX';
-    ts_channel_id = 3604813;
-    ts_write_key  = 'H8JQHDPXS1W5RAZP';
-    ts_read_key   = 'KYWM9355YR9RAMPA';
+    blynk_token   = get_env_or_default('BLYNK_AUTH_TOKEN', 'YOUR_BLYNK_AUTH_TOKEN');
+    ts_channel_id = str2double(get_env_or_default('THINGSPEAK_CHANNEL_ID', '0'));
+    ts_write_key  = get_env_or_default('THINGSPEAK_WRITE_KEY', 'YOUR_THINGSPEAK_WRITE_KEY');
+    ts_read_key   = get_env_or_default('THINGSPEAK_READ_KEY', 'YOUR_THINGSPEAK_READ_KEY');
+
+    has_blynk = ~strcmp(blynk_token, 'YOUR_BLYNK_AUTH_TOKEN') && ~isempty(strtrim(blynk_token));
+    has_ts    = isfinite(ts_channel_id) && ts_channel_id > 0 && ...
+                ~strcmp(ts_write_key, 'YOUR_THINGSPEAK_WRITE_KEY') && ~isempty(strtrim(ts_write_key));
 
     opts = weboptions('Timeout', 5);
 
     override_mode = 0;
     manual_stage  = 0;
 
-    % 1. Read two-way override controls from Blynk (V0 = mode, V1 = manual stage)
-    try
-        v0_raw = webread(sprintf('https://blynk.cloud/external/api/get?token=%s&V0', blynk_token), opts);
-        v1_raw = webread(sprintf('https://blynk.cloud/external/api/get?token=%s&V1', blynk_token), opts);
-
-        override_mode = max(0, min(1, round(parse_blynk_num(v0_raw, 0))));
-        manual_stage  = max(0, min(7, round(parse_blynk_num(v1_raw, 0))));
-    catch ME
-        warning('Blynk read skipped: %s', ME.message);
-    end
-
-    % 2. Push live telemetry to Blynk virtual pins V2..V5
-    pins = {'V2', 'V3', 'V4', 'V5'};
-    vals = [pf, p_val, q_val, thd_i];
-    for k = 1:numel(pins)
+    if ~has_blynk
+        warning('Blynk token placeholder active; skipping live Blynk calls.');
+    else
+        % 1. Read two-way override controls from Blynk (V0 = mode, V1 = manual stage)
         try
-            u = sprintf('https://blynk.cloud/external/api/update?token=%s&%s=%.3f', ...
-                blynk_token, pins{k}, vals(k));
-            webread(u, opts);
+            v0_raw = webread(sprintf('https://blynk.cloud/external/api/get?token=%s&V0', blynk_token), opts);
+            v1_raw = webread(sprintf('https://blynk.cloud/external/api/get?token=%s&V1', blynk_token), opts);
+
+            override_mode = max(0, min(1, round(parse_blynk_num(v0_raw, 0))));
+            manual_stage  = max(0, min(7, round(parse_blynk_num(v1_raw, 0))));
         catch ME
-            warning('Blynk write skipped on %s: %s', pins{k}, ME.message);
+            warning('Blynk read skipped: %s', ME.message);
+        end
+
+        % 2. Push live telemetry to Blynk virtual pins V2..V5
+        pins = {'V2', 'V3', 'V4', 'V5'};
+        vals = [pf, p_val, q_val, thd_i];
+        for k = 1:numel(pins)
+            try
+                u = sprintf('https://blynk.cloud/external/api/update?token=%s&%s=%.3f', ...
+                    blynk_token, pins{k}, vals(k));
+                webread(u, opts);
+            catch ME
+                warning('Blynk write skipped on %s: %s', pins{k}, ME.message);
+            end
         end
     end
 
-    % 3. Push historical log to ThingSpeak Channel 3604813 (respecting 15s limit)
+    % 3. Push historical log to ThingSpeak (respecting 15s limit)
     can_write_ts = isempty(last_ts_time) || (toc(last_ts_time) >= 16);
     if logical(send_thingspeak) && can_write_ts
-        try
-            ts_write_url = 'https://api.thingspeak.com/update';
-            entry_id = webwrite(ts_write_url, ...
-                'api_key', ts_write_key, ...
-                'field1', pf, ...
-                'field2', p_val, ...
-                'field3', q_val, ...
-                'field4', thd_v, ...
-                'field5', thd_i, ...
-                'field6', stages, ...
-                opts);
+        if ~has_ts
+            warning('ThingSpeak credentials placeholder active; skipping ThingSpeak sync.');
+        else
+            try
+                ts_write_url = 'https://api.thingspeak.com/update';
+                entry_id = webwrite(ts_write_url, ...
+                    'api_key', ts_write_key, ...
+                    'field1', pf, ...
+                    'field2', p_val, ...
+                    'field3', q_val, ...
+                    'field4', thd_v, ...
+                    'field5', thd_i, ...
+                    'field6', stages, ...
+                    opts);
 
-            last_ts_time = tic;
+                last_ts_time = tic;
 
-            eid_num = parse_entry_id(entry_id);
-            if isfinite(eid_num) && eid_num > 0
-                fprintf('ThingSpeak entry #%d updated (Channel %d).\n', round(eid_num), ts_channel_id);
-                ts_read_url = sprintf('https://api.thingspeak.com/channels/%d/feeds/last.json?api_key=%s', ...
-                    ts_channel_id, ts_read_key);
-                webread(ts_read_url, opts);
-            else
-                warning('ThingSpeak returned entry_id = %s (often rate-limited within 15s).', mat2str(entry_id));
+                eid_num = parse_entry_id(entry_id);
+                if isfinite(eid_num) && eid_num > 0
+                    fprintf('ThingSpeak entry #%d updated (Channel %d).\n', round(eid_num), round(ts_channel_id));
+                    if ~strcmp(ts_read_key, 'YOUR_THINGSPEAK_READ_KEY') && ~isempty(strtrim(ts_read_key))
+                        ts_read_url = sprintf('https://api.thingspeak.com/channels/%d/feeds/last.json?api_key=%s', ...
+                            round(ts_channel_id), ts_read_key);
+                        webread(ts_read_url, opts);
+                    end
+                else
+                    warning('ThingSpeak returned entry_id = %s (often rate-limited within 15s).', mat2str(entry_id));
+                end
+            catch ME
+                warning('ThingSpeak sync skipped: %s', ME.message);
             end
-        catch ME
-            warning('ThingSpeak sync skipped: %s', ME.message);
         end
+    end
+end
+
+function val = get_env_or_default(var_name, default_val)
+    env_val = getenv(var_name);
+    if isempty(env_val)
+        val = default_val;
+    else
+        val = env_val;
     end
 end
 
