@@ -82,7 +82,8 @@ setenv('THINGSPEAK_READ_KEY', 'your_thingspeak_read_key');
 Open APFC_Harmonics_Monitor.slx with APFC_Harmonics.m in the same folder and run the simulation.
 
 ##Simulink model
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/12feda71-ef20-4c8e-a49a-f5a9ae4daccb" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ed47138e-4705-48cd-ad98-7c3091dff596" />
+
 
 ##Blynk Dashboard 
 Override off--Manual stage 0
