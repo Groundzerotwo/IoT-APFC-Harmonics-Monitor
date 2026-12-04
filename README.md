@@ -1,0 +1,105 @@
+IoT-Based Automatic Power Factor Correction (APFC) & Harmonics Monitor
+A 415 V, 50 Hz three-phase Automatic Power Factor Correction (APFC) and Power Quality Monitoring system modeled in MATLAB/Simulink (Simscape Electrical) with two-way cloud control via Blynk Cloud and historical telemetry logging via ThingSpeak.
+
+Author: Peter Atandi
+
+Overview
+Three-phase distribution systems often face lagging power factor from inductive motor loads and current distortion from nonlinear rectifier loads. This project simulates a 415 V (phase-to-phase), 50 Hz three-phase feeder in Simscape Electrical with binary-weighted capacitor switching, harmonic and power factor monitoring, remote manual override from Blynk, and cloud logging to ThingSpeak.
+
+Key Features
+Three-phase 415 V, 50 Hz power system model with inductive and nonlinear harmonic loads in Simscape Electrical.
+
+Binary-weighted capacitor bank switching across 2 kVAr, 4 kVAr, and 8 kVAr stages (Stages 0-7, 0-14 kVAr total).
+
+Monitoring for Power Factor (PF), Active Power (P), Reactive Power (Q), Voltage THD (THD_V), Current THD (THD_I), and active capacitor stage (0-7).
+
+Two-way Blynk Cloud control supporting automatic mode and remote manual stage selection.
+
+Rate-limited ThingSpeak logging enforcing a 16-second minimum write interval.
+
+Fallback handling via last_good_pf (starting at 0.85) so invalid or transient power factor readings do not force a low floor value.
+
+Repository Contents
+APFC_Harmonics.m — MATLAB function for two-way Blynk V0-V5 sync and ThingSpeak telemetry.
+
+APFC_Harmonics_Monitor.slx — Simulink / Simscape Electrical model for the 415 V, 50 Hz APFC and harmonics system.
+
+README.md — Project overview, pin/field mapping, and setup notes.
+
+Cloud Mapping
+Blynk Virtual Pins
+V0 (Cloud to Simulink): Override mode (0 = automatic, 1 = manual override).
+
+V1 (Cloud to Simulink): Manual capacitor stage (0 to 7).
+
+V2 (Simulink to Cloud): Live Power Factor (PF).
+
+V3 (Simulink to Cloud): Live Active Power (P).
+
+V4 (Simulink to Cloud): Live Reactive Power (Q).
+
+V5 (Simulink to Cloud): Live Current THD (THD_I).
+
+ThingSpeak Fields
+Field 1: Power Factor (PF)
+
+Field 2: Active Power (P)
+
+Field 3: Reactive Power (Q)
+
+Field 4: Voltage THD (THD_V)
+
+Field 5: Current THD (THD_I)
+
+Field 6: Active Capacitor Stage (0 to 7)
+
+Capacitor Stages (2, 4, 8 kVAr)
+Stage 0: 0 kVAr (0 0 0)
+
+Stage 1: 2 kVAr (0 0 1)
+
+Stage 2: 4 kVAr (0 1 0)
+
+Stage 3: 6 kVAr (0 1 1)
+
+Stage 4: 8 kVAr (1 0 0)
+
+Stage 5: 10 kVAr (1 0 1)
+
+Stage 6: 12 kVAr (1 1 0)
+
+Stage 7: 14 kVAr (1 1 1)
+
+Setup & Usage
+Open MATLAB with Simulink and Simscape Electrical installed.
+
+Set your environment variables before running live cloud calls (or keep credentials out of public commits):
+setenv('BLYNK_AUTH_TOKEN', 'your_blynk_auth_token');
+setenv('THINGSPEAK_CHANNEL_ID', 'your_channel_id');
+setenv('THINGSPEAK_WRITE_KEY', 'your_thingspeak_write_key');
+setenv('THINGSPEAK_READ_KEY', 'your_thingspeak_read_key');
+
+Open APFC_Harmonics_Monitor.slx with APFC_Harmonics.m in the same folder and run the simulation.
+
+##Simulink model
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/12feda71-ef20-4c8e-a49a-f5a9ae4daccb" />
+
+##Blynk Dashboard 
+Override off--Manual stage 0
+<img width="1906" height="913" alt="image" src="https://github.com/user-attachments/assets/2ceb67d8-69f8-4a7b-81bf-84f77b97adeb" />
+
+Override mode off-- manual stage 2
+<img width="1903" height="910" alt="image" src="https://github.com/user-attachments/assets/5b759a3a-bede-4ab2-889e-6a3a501b7313" />
+
+Override Mode off--manual stage 6
+<img width="1907" height="902" alt="image" src="https://github.com/user-attachments/assets/842e1743-0524-498a-b8b8-40af32b9fc1e" />
+Override ON -- Manual stage 2
+<img width="1907" height="908" alt="image" src="https://github.com/user-attachments/assets/08a46bb9-b6c6-4854-a91a-5910507e6f1c" />
+Override Mode ON -- Manual Stage 6
+<img width="1906" height="912" alt="image" src="https://github.com/user-attachments/assets/156da722-d0cf-473b-abd5-230f01ccb4bd" />
+Override Mode ON -- Manual stage 4
+<img width="1902" height="910" alt="image" src="https://github.com/user-attachments/assets/39e25cf0-6e10-4493-aa34-b841aaea0de3" />
+Override Mode ON -- Manual stage 4 app dashboard
+<img width="1337" height="762" alt="image" src="https://github.com/user-attachments/assets/42f6cd5f-d104-4db9-9993-af482abbeadf" />
+
+
