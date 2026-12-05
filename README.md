@@ -103,4 +103,20 @@ Override Mode ON -- Manual stage 4
 Override Mode ON -- Manual stage 4 app dashboard
 <img width="1337" height="762" alt="image" src="https://github.com/user-attachments/assets/42f6cd5f-d104-4db9-9993-af482abbeadf" />
 
+###Using Constant block in place of a clock
+
+Override Mode On -- Manual Stage 4 (Blynk)
+<img width="1897" height="910" alt="image" src="https://github.com/user-attachments/assets/a44e604c-531f-4bcf-a985-f94d77426e98" />
+Thingspeak power Factor
+<img width="1282" height="412" alt="image" src="https://github.com/user-attachments/assets/9efc452a-0b46-45e5-8241-05d54b0fd328" />
+Thingspeak Active Power
+<img width="1282" height="423" alt="image" src="https://github.com/user-attachments/assets/ae9270b8-b52b-47b2-8cb7-9beaf9b8fb47" />
+Thingspeak reactive power Q
+<img width="1287" height="423" alt="image" src="https://github.com/user-attachments/assets/9bb04706-b1e5-4a5d-afd9-352e6266e6a4" />
+THD_V %
+<img width="612" height="417" alt="image" src="https://github.com/user-attachments/assets/5f9b19bc-937f-412e-8dab-f60a57aa1e22" />
+THD_I %
+<img width="586" height="828" alt="image" src="https://github.com/user-attachments/assets/847fafc9-6c13-40fa-8bdd-482950dc418d" />
+Thingspeak Stages (Active Capacitor stages 0-7)
+<img width="592" height="831" alt="image" src="https://github.com/user-attachments/assets/cb8650f4-9a12-4858-bfc1-795124f89007" />
 
