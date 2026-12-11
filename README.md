@@ -155,3 +155,21 @@ THD_I %
 Thingspeak Stages (Active Capacitor stages 0-7)
 
 <img width="592" height="831" alt="image" src="https://github.com/user-attachments/assets/cb8650f4-9a12-4858-bfc1-795124f89007" />
+
+
+## Standalone C++ Signal & APFC Control Engine (`cpp_simulation/`)
+
+To bridge the MATLAB/Simulink power-system model toward embedded firmware (such as an ESP32 controller), this repository includes a portable, standard C++17 simulation and control engine (`cpp_simulation/`).
+
+### Modules
+- **`signal_model.hpp` / `.cpp`:** Discrete 50 Hz AC waveform generator with configurable lagging phase angle and odd-order harmonic injection (3rd, 5th, 7th).
+- **`power_metrics.hpp` / `.cpp`:** Computes $V_{\text{rms}}$, $I_{\text{rms}}$, active power ($P$), apparent power ($S$), signed reactive power ($Q$), power factor ($\text{PF}$), and single-bin DFT harmonic distortion ($\text{THD}_V$, $\text{THD}_I$).
+- **`apfc_controller.hpp` / `.cpp`:** Multi-stage capacitor-bank switching state machine (`1 kVAR + 2 kVAR + 2 kVAR`) featuring target PF dead-band control, relay minimum dwell timing (`10 s`), and a high-$\text{THD}_I$ harmonic lockout guard (`> 30%`).
+- **`main.cpp`:** Runs an 80-second dynamic test sequence (heavy inductive load, sudden load drop/over-compensation recovery, and severe harmonic distortion lockout) and exports telemetry to `apfc_simulation.csv`.
+
+### Build & Run
+```bash
+cd cpp_simulation
+g++ -std=c++17 main.cpp signal_model.cpp power_metrics.cpp apfc_controller.cpp -o apfc_sim
+./apfc_sim
+
