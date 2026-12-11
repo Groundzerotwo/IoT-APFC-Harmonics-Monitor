@@ -163,8 +163,8 @@ To bridge the MATLAB/Simulink power-system model toward embedded firmware (such 
 
 ### Modules
 - **`signal_model.hpp` / `.cpp`:** Discrete 50 Hz AC waveform generator with configurable lagging phase angle and odd-order harmonic injection (3rd, 5th, 7th).
-- **`power_metrics.hpp` / `.cpp`:** Computes $V_{\text{rms}}$, $I_{\text{rms}}$, active power ($P$), apparent power ($S$), signed reactive power ($Q$), power factor ($\text{PF}$), and single-bin DFT harmonic distortion ($\text{THD}_V$, $\text{THD}_I$).
-- **`apfc_controller.hpp` / `.cpp`:** Multi-stage capacitor-bank switching state machine (`1 kVAR + 2 kVAR + 2 kVAR`) featuring target PF dead-band control, relay minimum dwell timing (`10 s`), and a high-$\text{THD}_I$ harmonic lockout guard (`> 30%`).
+- **`power_metrics.hpp` / `.cpp`:** Computes V_rms, I_rms, active power (P), apparent power (S), signed reactive power (Q), power factor (PF), and single-bin DFT harmonic distortion (THD_V, THD_I).
+- **`apfc_controller.hpp` / `.cpp`:** Multi-stage capacitor-bank switching state machine (1 kVAR + 2 kVAR + 2 kVAR) featuring target PF dead-band control, relay minimum dwell timing (10 s), and a high-THD_I harmonic lockout guard (> 30%).
 - **`main.cpp`:** Runs an 80-second dynamic test sequence (heavy inductive load, sudden load drop/over-compensation recovery, and severe harmonic distortion lockout) and exports telemetry to `apfc_simulation.csv`.
 
 ### Build & Run
